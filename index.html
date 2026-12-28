@@ -82,6 +82,26 @@
         </div>
     </section>
 
+    <!-- Ubicación / Cómo llegar -->
+    <section class="max-w-5xl mx-auto px-4 pt-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-start gap-2.5 min-w-0">
+                <div class="bg-[#e6f0df] text-[#3f6b2a] p-2 rounded-xl flex-shrink-0">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-slate-800 leading-tight">Pasaje 25 de Mayo 3565</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Tocá para abrir la ruta en Google Maps</p>
+                </div>
+            </div>
+            <button onclick="openDirections()" class="bg-[#e6f0df] hover:bg-[#3f6b2a] hover:text-white text-[#2f5220] font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 text-sm flex-shrink-0" aria-label="Cómo llegar">
+                <i data-lucide="navigation" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Cómo llegar</span>
+                <span class="sm:hidden">Ir</span>
+            </button>
+        </div>
+    </section>
+
     <!-- Category Pills Navigation -->
     <nav class="bg-white border-b border-slate-200 sticky top-[132px] sm:top-[140px] z-20 shadow-sm mt-4">
         <div class="max-w-5xl mx-auto px-4 py-3 overflow-x-auto no-scrollbar flex space-x-2" id="categoryContainer">
@@ -124,7 +144,7 @@
     <div id="floatingCartBar" class="fixed bottom-4 left-4 right-4 max-w-md mx-auto z-30 hidden transform transition-all duration-300">
         <button onclick="openCartModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-2xl p-4 shadow-xl flex items-center justify-between transition active:scale-95">
             <div class="flex items-center space-x-3">
-                <div class="bg-[#f3f8f0]0 text-white font-bold w-8 h-8 rounded-xl flex items-center justify-center text-sm" id="cartBadge">0</div>
+                <div class="bg-[#5a8f3e] text-white font-bold w-8 h-8 rounded-xl flex items-center justify-center text-sm" id="cartBadge">0</div>
                 <span class="font-semibold text-sm sm:text-base">Ver mi pedido</span>
             </div>
             <span class="font-bold text-base sm:text-lg" id="cartBarTotal">$0</span>
@@ -203,6 +223,7 @@
         // Editá esta lista para agregar o cambiar precios.
         // ==========================================
         const WHATSAPP_NUMBER = "5493624801011"; // Número de WhatsApp del local (código país + área + número, sin + ni espacios)
+        const STORE_ADDRESS = "Pasaje 25 de Mayo 3565";
 
         const categories = [
             { id: 'all', name: 'Todos', icon: 'layout-grid' },
@@ -649,6 +670,28 @@
                 </div>
             `}).join('');
             lucide.createIcons();
+        }
+
+        function openDirections() {
+            const dest = encodeURIComponent(STORE_ADDRESS);
+            const mapsBase = `https://www.google.com/maps/dir/?api=1&destination=${dest}`;
+
+            if (!navigator.geolocation) {
+                window.open(mapsBase, '_blank');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const origin = `${pos.coords.latitude},${pos.coords.longitude}`;
+                    window.open(`${mapsBase}&origin=${encodeURIComponent(origin)}&travelmode=driving`, '_blank');
+                },
+                () => {
+                    // Si no se permite GPS o falla, abrir destino igual (Maps resuelve el origen)
+                    window.open(mapsBase, '_blank');
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 }
+            );
         }
 
         function sendOrderWhatsApp() {
