@@ -311,19 +311,6 @@
             return product && product.unit === 'kg';
         }
 
-        function productIcon(product) {
-            if (product && product.icon) return product.icon;
-            const byCat = {
-                fiambres: 'sandwich',
-                congelados: 'snowflake',
-                bebidas: 'cup-soda',
-                panificados: 'croissant',
-                almacen: 'shopping-basket',
-                varios: 'flame'
-            };
-            return byCat[(product && product.category) || ''] || 'package';
-        }
-
         function formatQty(product, qty) {
             if (isByKg(product)) {
                 const grams = Math.round(Number(qty) * 1000);
@@ -466,10 +453,8 @@
                 return `
                     <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-100 flex flex-col justify-between card-hover">
                         <div>
-                            <div class="bg-[#f3f8f0] rounded-xl h-28 sm:h-32 flex items-center justify-center mb-3 relative">
-                                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/80 border border-[#e6f0df] flex items-center justify-center text-[#3f6b2a] shadow-sm">
-                                    <i data-lucide="${productIcon(product)}" class="w-8 h-8 sm:w-9 sm:h-9"></i>
-                                </div>
+                            <div class="bg-[#f3f8f0] rounded-xl h-28 sm:h-32 flex items-center justify-center text-5xl sm:text-6xl mb-3 relative">
+                                <span aria-hidden="true">${product.emoji}</span>
                                 <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                                     ${escapeHtml(catName)}
                                 </span>
@@ -641,8 +626,8 @@
                 const grams = Math.round(item.qty * 1000);
                 return `
                 <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
-                    <div class="bg-[#f3f8f0] w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-[#3f6b2a] border border-[#e6f0df]">
-                        <i data-lucide="${productIcon(item)}" class="w-6 h-6"></i>
+                    <div class="text-3xl bg-[#f3f8f0] w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span aria-hidden="true">${item.emoji}</span>
                     </div>
                     <div class="flex-1 min-w-0">
                         <h4 class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(item.name)}</h4>
