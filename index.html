@@ -1,0 +1,695 @@
+<!-- Última actualización: 2026-12-27 -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lo de Gertru - Maxikiosco y Almacén</title>
+    <meta name="description" content="Catálogo online de Lo de Gertru. Consultá precios y armá tu pedido por WhatsApp.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QR Code Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card-hover:active { transform: scale(0.98); }
+        @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-up { animation: slideUp 0.2s ease-out; }
+    </style>
+</head>
+<body class="text-slate-800 pb-28">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-[#3f6b2a] to-[#26431a] text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <div class="bg-white text-[#2f5220] p-2 rounded-2xl shadow-sm flex-shrink-0">
+                        <i data-lucide="store" class="w-6 h-6"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">Lo de Gertru</h1>
+                        <p class="text-[#dce9d2] text-xs sm:text-sm font-medium mt-1 flex items-center gap-1.5">
+                            <span class="w-2 h-2 bg-[#9bc27f] rounded-full inline-block animate-pulse flex-shrink-0"></span>
+                            <span class="truncate">Maxikiosco y almacén • Abierto ahora</span>
+                        </p>
+                    </div>
+                </div>
+                <button onclick="openQRModal()" class="bg-white/20 hover:bg-white/30 transition p-2.5 rounded-xl backdrop-blur-sm flex items-center gap-2 text-sm font-semibold flex-shrink-0" title="Ver código QR del catálogo">
+                    <i data-lucide="qr-code" class="w-5 h-5"></i>
+                    <span class="hidden sm:inline">QR</span>
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="mt-4 relative">
+                <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    oninput="filterProducts()"
+                    placeholder="Buscar fiambres, bebidas, congelados..." 
+                    class="w-full pl-11 pr-10 py-3 rounded-2xl text-slate-800 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5a8f3e] text-sm sm:text-base transition"
+                    autocomplete="off"
+                >
+                <button id="clearSearch" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1" aria-label="Limpiar búsqueda">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Portada / Logo -->
+    <section class="max-w-5xl mx-auto px-4 pt-4">
+        <div class="relative overflow-hidden rounded-3xl shadow-sm border border-slate-200 bg-white">
+            <div class="flex items-center justify-center bg-gradient-to-r from-[#f3f8f0] to-[#eef5e8] p-4 sm:p-6">
+                <img 
+                    src="assets/logo1.jpg" 
+                    alt="Logo de Lo de Gertru" 
+                    class="w-full max-w-md h-40 sm:h-56 md:h-64 object-contain mx-auto"
+                    loading="eager"
+                >
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Pills Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-[132px] sm:top-[140px] z-20 shadow-sm mt-4">
+        <div class="max-w-5xl mx-auto px-4 py-3 overflow-x-auto no-scrollbar flex space-x-2" id="categoryContainer">
+            <!-- Categories injected by JS -->
+        </div>
+    </nav>
+
+    <!-- Main Content: Products Grid -->
+    <main class="max-w-5xl mx-auto px-4 py-6">
+        <div class="flex items-center justify-between mb-4 gap-3">
+            <div>
+                <h2 id="currentCategoryTitle" class="text-lg sm:text-xl font-bold text-slate-800">Todos los productos</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Precios sujetos a cambio. Tocá un producto para agregarlo a tu pedido.</p>
+            </div>
+            <span id="productCount" class="text-xs font-semibold bg-slate-200 text-slate-600 px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">0 productos</span>
+        </div>
+
+        <!-- Products Container -->
+        <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-5">
+            <!-- Product cards injected by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center">
+            <div class="bg-slate-100 p-4 rounded-full mb-3">
+                <i data-lucide="search-x" class="w-10 h-10 text-slate-400"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-700">No encontramos productos</h3>
+            <p class="text-slate-500 text-sm mt-1">Probá con otro nombre o cambiá de categoría.</p>
+            <button onclick="clearSearch(); selectCategory('all');" class="mt-4 text-[#2f5220] font-semibold text-sm hover:underline">Ver todos los productos</button>
+        </div>
+    </main>
+
+    <!-- Footer note -->
+    <footer class="max-w-5xl mx-auto px-4 pb-6 text-center">
+        <p class="text-xs text-slate-400">© Lo de Gertru • Catálogo digital. Los precios pueden variar sin previo aviso.</p>
+    </footer>
+
+    <!-- Floating Cart Button (Bottom) -->
+    <div id="floatingCartBar" class="fixed bottom-4 left-4 right-4 max-w-md mx-auto z-30 hidden transform transition-all duration-300">
+        <button onclick="openCartModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-2xl p-4 shadow-xl flex items-center justify-between transition active:scale-95">
+            <div class="flex items-center space-x-3">
+                <div class="bg-[#f3f8f0]0 text-white font-bold w-8 h-8 rounded-xl flex items-center justify-center text-sm" id="cartBadge">0</div>
+                <span class="font-semibold text-sm sm:text-base">Ver mi pedido</span>
+            </div>
+            <span class="font-bold text-base sm:text-lg" id="cartBarTotal">$0</span>
+        </button>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden animate-slide-up">
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-[#2f5220]"></i>
+                    <h3 class="font-bold text-lg text-slate-800">Tu pedido</h3>
+                </div>
+                <button onclick="closeCartModal()" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition" aria-label="Cerrar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cartItemsContainer" class="p-5 overflow-y-auto flex-1 space-y-3">
+                <!-- Items injected by JS -->
+            </div>
+
+            <!-- Cart Footer -->
+            <div class="p-5 border-t border-slate-100 bg-slate-50 space-y-4">
+                <div class="flex items-center justify-between text-lg font-extrabold text-slate-900">
+                    <span>Total estimado:</span>
+                    <span id="cartModalTotal">$0</span>
+                </div>
+                <p class="text-[11px] text-slate-500 -mt-2">* Los productos marcados "Consultar precio" no se incluyen en el total.</p>
+                <div class="grid grid-cols-1 gap-2">
+                    <button onclick="sendOrderWhatsApp()" class="w-full bg-[#3f6b2a] hover:bg-[#2f5220] text-white font-bold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        Enviar pedido por WhatsApp
+                    </button>
+                    <button onclick="clearCart()" class="w-full text-slate-500 hover:text-red-600 font-semibold py-2 text-sm transition">
+                        Vaciar carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center relative animate-slide-up">
+            <button onclick="closeQRModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition" aria-label="Cerrar">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="w-12 h-12 bg-[#e6f0df] text-[#2f5220] rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="qr-code" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-xl text-slate-800">QR de Lo de Gertru</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-5">Escaneá este código para abrir el catálogo en tu celular.</p>
+            
+            <div class="bg-white p-4 rounded-2xl border-2 border-dashed border-slate-200 inline-block mx-auto mb-4" id="qrcode"></div>
+            <p class="text-[11px] text-slate-400 mb-4 break-all px-2" id="qrUrlLabel"></p>
+            
+            <button onclick="window.print()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                Imprimir QR
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2 max-w-[90vw]">
+        <i data-lucide="check-circle" class="w-4 h-4 text-[#5a8f3e] flex-shrink-0"></i>
+        <span id="toastMessage" class="truncate">Agregado al pedido</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DEL LOCAL Y PRODUCTOS
+        // Editá esta lista para agregar o cambiar precios.
+        // ==========================================
+        const WHATSAPP_NUMBER = "5493620000000"; // Reemplazar por el número real (código país + área + número, sin + ni espacios)
+
+        const categories = [
+            { id: 'all', name: 'Todos', icon: 'layout-grid' },
+            { id: 'fiambres', name: 'Fiambres', icon: 'sandwich' },
+            { id: 'congelados', name: 'Congelados', icon: 'snowflake' },
+            { id: 'bebidas', name: 'Bebidas', icon: 'cup-soda' },
+            { id: 'almacen', name: 'Almacén', icon: 'shopping-basket' }
+        ];
+
+        // unit: "kg" para venta por peso (precio por kg). step en kg (0.1 = 100g).
+        const products = [
+            // Fiambres
+            { id: 1,  name: "Mortadela",            price: 15000, category: "fiambres",   emoji: "🍖", desc: "Fiambre",      unit: "kg", step: 0.1 },
+            { id: 2,  name: "Muzzarella",           price: 15000, category: "fiambres",   emoji: "🧀", desc: "Fiambre",      unit: "kg", step: 0.1 },
+            { id: 3,  name: "Paleta Cocida",        price: 15000, category: "fiambres",   emoji: "🥩", desc: "Fiambre",      unit: "kg", step: 0.1 },
+            { id: 4,  name: "Queso Barra",          price: 15000, category: "fiambres",   emoji: "🧀", desc: "Fiambre",      unit: "kg", step: 0.1 },
+            { id: 5,  name: "Queso Cremoso",        price: 12000, category: "fiambres",   emoji: "🧀", desc: "Fiambre",      unit: "kg", step: 0.1 },
+            { id: 6,  name: "Salame Milán",         price: 15000, category: "fiambres",   emoji: "🥓", desc: "Fiambre",      unit: "kg", step: 0.1 },
+            { id: 7,  name: "Salamín",              price: 4000,  category: "fiambres",   emoji: "🥓", desc: "Por unidad",   unit: "un", step: 1 },
+
+            // Congelados
+            { id: 8,  name: "Hamburguesas Burguer", price: 1500,  category: "congelados", emoji: "🍔", desc: "Por unidad",   unit: "un", step: 1 },
+            { id: 9,  name: "Hamburguesas Friar",   price: 3000,  category: "congelados", emoji: "🍔", desc: "Pack",         unit: "un", step: 1 },
+            { id: 10, name: "Medallones Carne/Soja", price: 1500, category: "congelados", emoji: "🍔", desc: "Por unidad",   unit: "un", step: 1 },
+            { id: 11, name: "Pata Muslo Pollo",     price: 5000,  category: "congelados", emoji: "🍗", desc: "Congelado",    unit: "kg", step: 0.1 },
+            { id: 12, name: "Patitas de Pollo",     price: 14000, category: "congelados", emoji: "🍗", desc: "Pack",         unit: "un", step: 1 },
+            { id: 13, name: "Suprema de Pollo",     price: 12000, category: "congelados", emoji: "🍗", desc: "Congelado",    unit: "kg", step: 0.1 },
+
+            // Bebidas
+            { id: 14, name: "Cabalgata Cola",       price: 2500,  category: "bebidas",    emoji: "🥤", desc: "Botella",      unit: "un", step: 1 },
+            { id: 15, name: "Cabalgata Lima",       price: 2500,  category: "bebidas",    emoji: "🥤", desc: "Botella",      unit: "un", step: 1 },
+            { id: 16, name: "Cabalgata Naranja",    price: 2500,  category: "bebidas",    emoji: "🍊", desc: "Botella",      unit: "un", step: 1 },
+            { id: 17, name: "Cabalgata Pomelo",     price: 2500,  category: "bebidas",    emoji: "🍊", desc: "Botella",      unit: "un", step: 1 },
+            { id: 18, name: "Coca-Cola 1.5L (Vidrio)", price: 3500, category: "bebidas", emoji: "🥤", desc: "Botella 1,5 L", unit: "un", step: 1 },
+            { id: 19, name: "Fanta 1.5L (Vidrio)",   price: 3000,  category: "bebidas",    emoji: "🧡", desc: "Botella 1,5 L", unit: "un", step: 1 },
+            { id: 20, name: "Secco Pomelo",         price: 2500,  category: "bebidas",    emoji: "🥤", desc: "Botella",      unit: "un", step: 1 },
+            { id: 21, name: "Sprite 1.5L (Vidrio)", price: 3000,  category: "bebidas",    emoji: "🍋", desc: "Botella 1,5 L", unit: "un", step: 1 },
+
+            // Almacén
+            { id: 22, name: "Mayonesa Natura 125 cm³", price: 900, category: "almacen",   emoji: "🫙", desc: "125 cm³",      unit: "un", step: 1 }
+        ];
+
+        // ==========================================
+        // ESTADO DE LA APLICACIÓN
+        // ==========================================
+        let activeCategory = 'all';
+        let cart = [];
+
+        function formatPrice(amount) {
+            if (!amount || amount <= 0) return "Consultar";
+            return new Intl.NumberFormat('es-AR', {
+                style: 'currency',
+                currency: 'ARS',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function isByKg(product) {
+            return product && product.unit === 'kg';
+        }
+
+        function formatQty(product, qty) {
+            if (isByKg(product)) {
+                const grams = Math.round(Number(qty) * 1000);
+                if (grams >= 1000) {
+                    const kg = grams / 1000;
+                    const label = Number.isInteger(kg) ? String(kg) : kg.toFixed(3).replace(/\.?0+$/, '').replace('.', ',');
+                    return label + ' kg';
+                }
+                return grams + ' g';
+            }
+            return String(qty);
+        }
+
+        function stepFor(product) {
+            // step in kg for kg products (used by +/- buttons)
+            return isByKg(product) ? (product.step || 0.1) : (product.step || 1);
+        }
+
+        function minFor(product) {
+            return isByKg(product) ? 0.05 : 1; // mínimo 50g para productos por kg
+        }
+
+        function roundQty(n) {
+            return Math.round(n * 1000) / 1000;
+        }
+
+        function setQtyGrams(productId, gramsValue) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+            const grams = parseInt(gramsValue, 10);
+            if (isNaN(grams) || grams <= 0) {
+                // si queda vacío o inválido, restauramos al mínimo
+                item.qty = minFor(item);
+            } else {
+                item.qty = roundQty(Math.max(50, grams) / 1000);
+            }
+            updateCartUI();
+            // mantener el modal abierto pero sin perder el foco de forma agresiva
+            const modal = document.getElementById('cartModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                renderCartModalItems();
+                // reenfocar el input editado si existe
+                const input = modal.querySelector(`input[onchange="setQtyGrams(${productId}, this.value)"]`);
+                if (input) { input.focus(); input.select(); }
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Initialize app
+        window.onload = () => {
+            renderCategories();
+            renderProducts();
+            lucide.createIcons();
+            generateQR();
+        };
+
+        // Render Category Pills
+        function renderCategories() {
+            const container = document.getElementById('categoryContainer');
+            container.innerHTML = categories.map(cat => {
+                const isActive = cat.id === activeCategory;
+                return `
+                    <button 
+                        onclick="selectCategory('${cat.id}')"
+                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${
+                            isActive 
+                            ? 'bg-[#3f6b2a] text-white shadow-md' 
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }"
+                        aria-pressed="${isActive ? 'true' : 'false'}"
+                    >
+                        <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                        ${escapeHtml(cat.name)}
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectCategory(catId) {
+            activeCategory = catId;
+            const cat = categories.find(c => c.id === catId);
+            document.getElementById('currentCategoryTitle').textContent = catId === 'all' ? 'Todos los productos' : (cat ? cat.name : 'Productos');
+            renderCategories();
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const clearBtn = document.getElementById('clearSearch');
+            clearBtn.classList.toggle('hidden', query.length === 0);
+
+            const filtered = products.filter(p => {
+                const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
+                const haystack = (p.name + ' ' + p.desc + ' ' + p.category).toLowerCase();
+                const matchesSearch = haystack.includes(query);
+                return matchesCategory && matchesSearch;
+            });
+
+            renderProducts(filtered);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            filterProducts();
+        }
+
+        // Render Product Cards
+        function renderProducts(list = products) {
+            const grid = document.getElementById('productsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countBadge = document.getElementById('productCount');
+
+            countBadge.textContent = `${list.length} ${list.length === 1 ? 'producto' : 'productos'}`;
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = list.map(product => {
+                const catName = categories.find(c => c.id === product.category)?.name || '';
+                const inCart = cart.find(item => item.id === product.id);
+                const qty = inCart ? inCart.qty : 0;
+                const isConsult = !product.price || product.price <= 0;
+
+                return `
+                    <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-100 flex flex-col justify-between card-hover">
+                        <div>
+                            <div class="bg-[#f3f8f0] rounded-xl h-28 sm:h-32 flex items-center justify-center text-5xl sm:text-6xl mb-3 relative">
+                                <span aria-hidden="true">${product.emoji}</span>
+                                <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                    ${escapeHtml(catName)}
+                                </span>
+                            </div>
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base leading-tight">${escapeHtml(product.name)}</h3>
+                            <p class="text-slate-400 text-xs mt-1">${escapeHtml(product.desc)}${isByKg(product) ? ' <span class="text-[#3f6b2a] font-semibold">• precio por kg</span>' : ''}</p>
+                        </div>
+
+                        <div class="mt-4 pt-2 border-t border-slate-50 ${isByKg(product) ? 'space-y-2' : 'flex items-center justify-between gap-2'}">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="font-extrabold ${isConsult ? 'text-slate-500 text-sm' : 'text-[#2f5220] text-base sm:text-lg'}">${formatPrice(product.price)}</span>
+                                    ${product.price > 0 ? `<span class="text-[11px] text-slate-400 font-medium">/ ${isByKg(product) ? 'kg' : 'u'}</span>` : ''}
+                                </div>
+                                ${!isByKg(product) ? (qty === 0 ? `
+                                    <button onclick="addToCart(${product.id})" class="bg-[#e6f0df] hover:bg-[#3f6b2a] hover:text-white text-[#26431a] p-2 rounded-xl transition active:scale-90 flex-shrink-0" title="Agregar al pedido" aria-label="Agregar ${escapeHtml(product.name)}">
+                                        <i data-lucide="plus" class="w-5 h-5"></i>
+                                    </button>
+                                ` : `
+                                    <div class="flex items-center bg-slate-900 text-white rounded-xl overflow-hidden flex-shrink-0">
+                                        <button onclick="updateQty(${product.id}, -stepFor(product))" class="px-2.5 py-1.5 hover:bg-slate-700 transition" aria-label="Quitar">
+                                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <span class="text-xs font-bold px-1.5 min-w-[2.2rem] text-center">${formatQty(product, qty)}</span>
+                                        <button onclick="updateQty(${product.id}, stepFor(product))" class="px-2.5 py-1.5 hover:bg-slate-700 transition" aria-label="Agregar">
+                                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                `) : ''}
+                            </div>
+
+                            ${isByKg(product) ? `
+                            <div class="flex items-center justify-end gap-1.5">
+                                ${qty === 0 ? `
+                                    <div class="flex items-center bg-slate-100 rounded-xl overflow-hidden border border-slate-200 flex-1 min-w-0">
+                                        <input type="number" min="50" step="50" placeholder="250" id="g-${product.id}" class="w-full min-w-0 px-2 py-1.5 text-sm bg-transparent text-slate-800 focus:outline-none" inputmode="numeric">
+                                        <span class="text-[11px] font-semibold text-slate-500 pr-2 flex-shrink-0">g</span>
+                                    </div>
+                                    <button onclick="addToCartGrams(${product.id})" class="bg-[#e6f0df] hover:bg-[#3f6b2a] hover:text-white text-[#26431a] p-2 rounded-xl transition active:scale-90 flex-shrink-0" title="Agregar al pedido" aria-label="Agregar ${escapeHtml(product.name)}">
+                                        <i data-lucide="plus" class="w-5 h-5"></i>
+                                    </button>
+                                ` : `
+                                    <div class="flex items-center bg-slate-900 text-white rounded-xl overflow-hidden w-full">
+                                        <button onclick="updateQty(${product.id}, -stepFor(product))" class="px-3 py-2 hover:bg-slate-700 transition" aria-label="Quitar">
+                                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <span class="text-xs font-bold px-1.5 flex-1 text-center">${formatQty(product, qty)}</span>
+                                        <button onclick="updateQty(${product.id}, stepFor(product))" class="px-3 py-2 hover:bg-slate-700 transition" aria-label="Agregar">
+                                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                `}
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // LÓGICA DEL CARRITO
+        // ==========================================
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(item => item.id === productId);
+            const step = stepFor(product);
+
+            if (existing) {
+                existing.qty = roundQty(existing.qty + step);
+            } else {
+                cart.push({ ...product, qty: minFor(product) });
+            }
+
+            showToast(`Agregado: ${product.name}`);
+            updateCartUI();
+        }
+
+        function addToCartGrams(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const input = document.getElementById('g-' + productId);
+            let grams = input ? parseInt(input.value, 10) : NaN;
+            if (isNaN(grams) || grams <= 0) {
+                grams = 250; // por defecto 250g si no se indica
+            }
+            grams = Math.max(50, grams); // mínimo 50g
+            const qtyKg = roundQty(grams / 1000);
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty = roundQty(existing.qty + qtyKg);
+            } else {
+                cart.push({ ...product, qty: qtyKg });
+            }
+            showToast(`Agregado: ${formatQty(product, qtyKg)} de ${product.name}`);
+            updateCartUI();
+        }
+
+        function updateQty(productId, change) {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+            if (itemIndex > -1) {
+                const item = cart[itemIndex];
+                const min = minFor(item);
+                item.qty = roundQty(item.qty + change);
+                if (item.qty < min - 0.0001) {
+                    cart.splice(itemIndex, 1);
+                } else if (item.qty < min) {
+                    item.qty = min;
+                }
+            }
+            updateCartUI();
+            if (!document.getElementById('cartModal').classList.contains('hidden')) {
+                renderCartModalItems();
+            }
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartUI();
+            closeCartModal();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + (isByKg(item) ? 1 : item.qty), 0);
+            const totalPrice = cart.reduce((sum, item) => sum + ((item.price > 0 ? item.price : 0) * item.qty), 0);
+
+            const floatingBar = document.getElementById('floatingCartBar');
+            document.getElementById('cartBadge').textContent = totalItems;
+            document.getElementById('cartBarTotal').textContent = formatPrice(totalPrice);
+            document.getElementById('cartModalTotal').textContent = formatPrice(totalPrice);
+
+            floatingBar.classList.toggle('hidden', cart.length === 0);
+
+            // Re-render current product view to update +/- buttons
+            filterProducts();
+        }
+
+        function openCartModal() {
+            renderCartModalItems();
+            const modal = document.getElementById('cartModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCartModal() {
+            const modal = document.getElementById('cartModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderCartModalItems() {
+            const container = document.getElementById('cartItemsContainer');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center text-slate-500 py-10">
+                    <div class="text-4xl mb-2">🛒</div>
+                    <p class="font-medium">Tu pedido está vacío.</p>
+                    <p class="text-sm mt-1">Agregá productos desde el catálogo.</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => {
+                const lineTotal = (item.price > 0 ? item.price : 0) * item.qty;
+                const priceLabel = item.price > 0 ? formatPrice(lineTotal) : 'Consultar precio';
+                const unitNote = item.price > 0 ? `<span class="text-slate-400 font-normal"> (${formatPrice(item.price)}/${isByKg(item) ? 'kg' : 'u'})</span>` : '';
+                const grams = Math.round(item.qty * 1000);
+                return `
+                <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="text-3xl bg-[#f3f8f0] w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span aria-hidden="true">${item.emoji}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(item.name)}</h4>
+                        <p class="${item.price > 0 ? 'text-[#2f5220]' : 'text-slate-500'} font-bold text-sm mt-0.5">${priceLabel}${unitNote}</p>
+                        ${isByKg(item) ? `
+                        <div class="mt-1.5 flex items-center gap-1.5">
+                            <label class="text-[11px] text-slate-500">Cantidad:</label>
+                            <input type="number" min="50" step="50" value="${grams}" onchange="setQtyGrams(${item.id}, this.value)" class="w-20 px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#5a8f3e]" inputmode="numeric">
+                            <span class="text-[11px] text-slate-500">g</span>
+                        </div>` : ''}
+                    </div>
+                    <div class="flex items-center bg-slate-100 rounded-xl overflow-hidden flex-shrink-0">
+                        <button onclick="updateQty(${item.id}, -stepFor(item))" class="p-2 hover:bg-slate-200 text-slate-700 transition" aria-label="Quitar">
+                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span class="text-sm font-bold px-2 min-w-[2.8rem] text-center">${formatQty(item, item.qty)}</span>
+                        <button onclick="updateQty(${item.id}, stepFor(item))" class="p-2 hover:bg-slate-200 text-slate-700 transition" aria-label="Agregar">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `}).join('');
+            lucide.createIcons();
+        }
+
+        function sendOrderWhatsApp() {
+            if (cart.length === 0) return;
+
+            let message = "¡Hola *Lo de Gertru*! Quiero hacer el siguiente pedido:\n\n";
+            cart.forEach(item => {
+                const line = item.price > 0 
+                    ? `${formatPrice(item.price * item.qty)}`
+                    : `Consultar precio`;
+                const qtyLabel = formatQty(item, item.qty);
+                message += `• ${qtyLabel} ${item.name} (${line})\n`;
+            });
+            const totalPrice = cart.reduce((sum, item) => sum + ((item.price > 0 ? item.price : 0) * item.qty), 0);
+            const hasConsult = cart.some(item => !item.price || item.price <= 0);
+            message += `\n*Total estimado: ${formatPrice(totalPrice)}${hasConsult ? ' (+ consultar)' : ''}*`;
+            message += `\n_Precios por kg calculados según cantidad indicada._`;
+            message += `\n\n_Enviado desde el catálogo web_`;
+
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // ==========================================
+        // MODAL DE CÓDIGO QR Y TOAST
+        // ==========================================
+        function generateQR() {
+            const qrContainer = document.getElementById("qrcode");
+            const urlLabel = document.getElementById("qrUrlLabel");
+            const url = window.location.href;
+            qrContainer.innerHTML = "";
+            urlLabel.textContent = url;
+            try {
+                new QRCode(qrContainer, {
+                    text: url,
+                    width: 180,
+                    height: 180,
+                    colorDark : "#0f172a",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            } catch (e) {
+                qrContainer.innerHTML = '<p class="text-sm text-slate-500 p-4">No se pudo generar el QR (abrí la página desde un servidor o archivo publicado).</p>';
+            }
+        }
+
+        function openQRModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQRModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Close modals on backdrop click
+        document.addEventListener('click', (e) => {
+            const cartModal = document.getElementById('cartModal');
+            const qrModal = document.getElementById('qrModal');
+            if (e.target === cartModal) closeCartModal();
+            if (e.target === qrModal) closeQRModal();
+        });
+
+        // Close modals on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeCartModal();
+                closeQRModal();
+            }
+        });
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
