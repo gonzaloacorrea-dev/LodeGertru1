@@ -158,7 +158,7 @@
                     <span>Total estimado:</span>
                     <span id="cartModalTotal">$0</span>
                 </div>
-                <p class="text-[11px] text-slate-500 -mt-2">* Los productos marcados "Consultar precio" no se incluyen en el total.</p>
+                <p class="text-[11px] text-slate-500 -mt-2">* Los productos sin precio se confirman en el local y no se incluyen en el total.</p>
                 <div class="grid grid-cols-1 gap-2">
                     <button onclick="sendOrderWhatsApp()" class="w-full bg-[#3f6b2a] hover:bg-[#2f5220] text-white font-bold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 transition active:scale-95">
                         <i data-lucide="message-circle" class="w-5 h-5"></i>
@@ -288,12 +288,23 @@
         let cart = [];
 
         function formatPrice(amount) {
-            if (!amount || amount <= 0) return "Consultar";
+            const n = Number(amount);
+            if (!Number.isFinite(n) || n <= 0) return "Consultar en el local";
             return new Intl.NumberFormat('es-AR', {
                 style: 'currency',
                 currency: 'ARS',
                 maximumFractionDigits: 0
-            }).format(amount);
+            }).format(n);
+        }
+
+        function formatMoney(amount) {
+            const n = Number(amount);
+            if (!Number.isFinite(n) || n <= 0) return "$0";
+            return new Intl.NumberFormat('es-AR', {
+                style: 'currency',
+                currency: 'ARS',
+                maximumFractionDigits: 0
+            }).format(n);
         }
 
         function isByKg(product) {
@@ -575,8 +586,8 @@
 
             const floatingBar = document.getElementById('floatingCartBar');
             document.getElementById('cartBadge').textContent = totalItems;
-            document.getElementById('cartBarTotal').textContent = formatPrice(totalPrice);
-            document.getElementById('cartModalTotal').textContent = formatPrice(totalPrice);
+            document.getElementById('cartBarTotal').textContent = formatMoney(totalPrice);
+            document.getElementById('cartModalTotal').textContent = formatMoney(totalPrice);
 
             floatingBar.classList.toggle('hidden', cart.length === 0);
 
@@ -610,7 +621,7 @@
 
             container.innerHTML = cart.map(item => {
                 const lineTotal = (item.price > 0 ? item.price : 0) * item.qty;
-                const priceLabel = item.price > 0 ? formatPrice(lineTotal) : 'Consultar precio';
+                const priceLabel = item.price > 0 ? formatMoney(lineTotal) : 'Consultar en el local';
                 const unitNote = item.price > 0 ? `<span class="text-slate-400 font-normal"> (${formatPrice(item.price)}/${isByKg(item) ? 'kg' : 'u'})</span>` : '';
                 const grams = Math.round(item.qty * 1000);
                 return `
@@ -648,14 +659,14 @@
             let message = "¡Hola *Lo de Gertru*! Quiero hacer el siguiente pedido:\n\n";
             cart.forEach(item => {
                 const line = item.price > 0 
-                    ? `${formatPrice(item.price * item.qty)}`
-                    : `Consultar precio`;
+                    ? `${formatMoney(item.price * item.qty)}`
+                    : `Consultar en el local`;
                 const qtyLabel = formatQty(item, item.qty);
                 message += `• ${qtyLabel} ${item.name} (${line})\n`;
             });
             const totalPrice = cart.reduce((sum, item) => sum + ((item.price > 0 ? item.price : 0) * item.qty), 0);
             const hasConsult = cart.some(item => !item.price || item.price <= 0);
-            message += `\n*Total estimado: ${formatPrice(totalPrice)}${hasConsult ? ' (+ consultar)' : ''}*`;
+            message += `\n*Total estimado: ${formatMoney(totalPrice)}${hasConsult ? ' (+ consultar en el local)' : ''}*`;
             message += `\n_Precios por kg calculados según cantidad indicada._`;
             message += `\n\n_Enviado desde el catálogo web_`;
 
