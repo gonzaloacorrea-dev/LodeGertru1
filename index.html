@@ -134,12 +134,8 @@
     </div>
 
     <!-- Footer note -->
-    <footer class="max-w-7xl mx-auto px-4 pb-6 text-center space-y-2">
+    <footer class="max-w-7xl mx-auto px-4 pb-6 text-center">
         <p class="text-xs text-slate-400">© Lo de Gertru • Catálogo digital. Los precios pueden variar sin previo aviso.</p>
-        <div class="inline-flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 rounded-full px-3 py-1.5 shadow-sm">
-            <i data-lucide="eye" class="w-3.5 h-3.5 text-[#3f6b2a]"></i>
-            <span>Visitas: <span id="visitCount" class="font-semibold text-slate-700">...</span></span>
-        </div>
     </footer>
 
     <!-- Floating Cart Button (Bottom) -->
@@ -455,7 +451,6 @@
             renderProducts();
             lucide.createIcons();
             generateQR();
-            initVisitCounter();
         };
 
         // Render Category Pills
@@ -784,34 +779,6 @@
 
             const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
             window.open(url, '_blank');
-        }
-
-        // ==========================================
-        // CONTADOR DE VISITAS (1 visita por IP)
-        // ==========================================
-        async function initVisitCounter() {
-            const el = document.getElementById('visitCount');
-            if (!el) return;
-            try {
-                // countapi.xyz registra 1 hit por IP por namespace+key (evita contar la misma IP repetidamente)
-                const namespace = 'lodegertru-catalogo';
-                const key = 'visitas';
-                const res = await fetch(`https://api.countapi.xyz/hit/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`, { cache: 'no-store' });
-                if (!res.ok) throw new Error('counter request failed');
-                const data = await res.json();
-                if (typeof data.value === 'number') {
-                    el.textContent = data.value.toLocaleString('es-AR');
-                    return;
-                }
-                throw new Error('invalid counter response');
-            } catch (e) {
-                // Fallback: muestra el valor guardado localmente si el servicio no está disponible
-                const localKey = 'lodegertru_visits_fallback';
-                const current = parseInt(localStorage.getItem(localKey) || '0', 10);
-                const next = Number.isFinite(current) ? current : 0;
-                localStorage.setItem(localKey, String(next));
-                el.textContent = next > 0 ? next.toLocaleString('es-AR') : '—';
-            }
         }
 
         // ==========================================
