@@ -32,7 +32,7 @@
 
     <!-- Header -->
     <header class="bg-gradient-to-r from-[#3f6b2a] to-[#26431a] text-white sticky top-0 z-30 shadow-md">
-        <div class="max-w-5xl mx-auto px-4 py-4">
+        <div class="max-w-7xl mx-auto px-4 py-4">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center space-x-3 min-w-0">
                     <div class="bg-white text-[#2f5220] p-2 rounded-2xl shadow-sm flex-shrink-0">
@@ -71,7 +71,7 @@
     </header>
 
     <!-- Portada / Logo -->
-    <section class="max-w-5xl mx-auto px-4 pt-4">
+    <section class="max-w-7xl mx-auto px-4 pt-4">
         <div class="relative overflow-hidden rounded-3xl">
             <img 
                 src="assets/logo1.jpg" 
@@ -82,41 +82,59 @@
         </div>
     </section>
 
-    <!-- Category Pills Navigation -->
-    <nav class="bg-white border-b border-slate-200 sticky top-[132px] sm:top-[140px] z-20 shadow-sm mt-4">
-        <div class="max-w-5xl mx-auto px-4 py-3 overflow-x-auto sm:overflow-visible no-scrollbar flex sm:flex-wrap gap-2" id="categoryContainer">
+    <!-- Category Pills Navigation (mobile) -->
+    <nav class="lg:hidden bg-white border-b border-slate-200 sticky top-[132px] sm:top-[140px] z-20 shadow-sm mt-4">
+        <div class="max-w-7xl mx-auto px-4 py-3 overflow-x-auto no-scrollbar flex gap-2" id="categoryContainer">
             <!-- Categories injected by JS -->
         </div>
     </nav>
 
-    <!-- Main Content: Products Grid -->
-    <main class="max-w-5xl mx-auto px-4 py-6">
-        <div class="flex items-center justify-between mb-4 gap-3">
-            <div>
-                <h2 id="currentCategoryTitle" class="text-lg sm:text-xl font-bold text-slate-800">Todos los productos</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Precios sujetos a cambio. Tocá un producto para agregarlo a tu pedido.</p>
-            </div>
-            <span id="productCount" class="text-xs font-semibold bg-slate-200 text-slate-600 px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">0 productos</span>
-        </div>
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <div class="lg:flex lg:items-start lg:gap-6">
+            <!-- Sidebar categories (desktop) -->
+            <aside class="hidden lg:block w-64 flex-shrink-0">
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm sticky top-[156px] overflow-hidden">
+                    <div class="px-4 py-3 border-b border-slate-100 bg-slate-50">
+                        <h2 class="font-bold text-slate-800 text-sm">Categorías</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Filtrá los productos</p>
+                    </div>
+                    <div class="p-2 space-y-1" id="categoryContainerDesktop">
+                        <!-- Categories injected by JS -->
+                    </div>
+                </div>
+            </aside>
 
-        <!-- Products Container -->
-        <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-5">
-            <!-- Product cards injected by JS -->
-        </div>
+            <!-- Products -->
+            <main class="flex-1 min-w-0">
+                <div class="flex items-center justify-between mb-4 gap-3">
+                    <div>
+                        <h2 id="currentCategoryTitle" class="text-lg sm:text-xl font-bold text-slate-800">Todos los productos</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Precios sujetos a cambio. Tocá un producto para agregarlo a tu pedido.</p>
+                    </div>
+                    <span id="productCount" class="text-xs font-semibold bg-slate-200 text-slate-600 px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">0 productos</span>
+                </div>
 
-        <!-- Empty State -->
-        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center">
-            <div class="bg-slate-100 p-4 rounded-full mb-3">
-                <i data-lucide="search-x" class="w-10 h-10 text-slate-400"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-700">No encontramos productos</h3>
-            <p class="text-slate-500 text-sm mt-1">Probá con otro nombre o cambiá de categoría.</p>
-            <button onclick="clearSearch(); selectCategory('all');" class="mt-4 text-[#2f5220] font-semibold text-sm hover:underline">Ver todos los productos</button>
+                <!-- Products Container -->
+                <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+                    <!-- Product cards injected by JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center">
+                    <div class="bg-slate-100 p-4 rounded-full mb-3">
+                        <i data-lucide="search-x" class="w-10 h-10 text-slate-400"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700">No encontramos productos</h3>
+                    <p class="text-slate-500 text-sm mt-1">Probá con otro nombre o cambiá de categoría.</p>
+                    <button onclick="clearSearch(); selectCategory('all');" class="mt-4 text-[#2f5220] font-semibold text-sm hover:underline">Ver todos los productos</button>
+                </div>
+            </main>
         </div>
-    </main>
+    </div>
 
     <!-- Footer note -->
-    <footer class="max-w-5xl mx-auto px-4 pb-6 text-center">
+    <footer class="max-w-7xl mx-auto px-4 pb-6 text-center">
         <p class="text-xs text-slate-400">© Lo de Gertru • Catálogo digital. Los precios pueden variar sin previo aviso.</p>
     </footer>
 
@@ -438,23 +456,52 @@
         // Render Category Pills
         function renderCategories() {
             const container = document.getElementById('categoryContainer');
-            container.innerHTML = categories.map(cat => {
-                const isActive = cat.id === activeCategory;
-                return `
-                    <button 
-                        onclick="selectCategory('${cat.id}')"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${
-                            isActive 
-                            ? 'bg-[#3f6b2a] text-white shadow-md' 
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }"
-                        aria-pressed="${isActive ? 'true' : 'false'}"
-                    >
-                        <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
-                        ${escapeHtml(cat.name)}
-                    </button>
-                `;
-            }).join('');
+            const desktop = document.getElementById('categoryContainerDesktop');
+
+            if (container) {
+                container.innerHTML = categories.map(cat => {
+                    const isActive = cat.id === activeCategory;
+                    return `
+                        <button 
+                            onclick="selectCategory('${cat.id}')"
+                            class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${
+                                isActive 
+                                ? 'bg-[#3f6b2a] text-white shadow-md' 
+                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }"
+                            aria-pressed="${isActive ? 'true' : 'false'}"
+                        >
+                            <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                            ${escapeHtml(cat.name)}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (desktop) {
+                desktop.innerHTML = categories.map(cat => {
+                    const isActive = cat.id === activeCategory;
+                    const count = cat.id === 'all' ? products.length : products.filter(p => p.category === cat.id).length;
+                    return `
+                        <button 
+                            onclick="selectCategory('${cat.id}')"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all text-left ${
+                                isActive 
+                                ? 'bg-[#3f6b2a] text-white shadow-sm' 
+                                : 'text-slate-700 hover:bg-[#f3f8f0] hover:text-[#2f5220]'
+                            }"
+                            aria-pressed="${isActive ? 'true' : 'false'}"
+                        >
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${isActive ? 'bg-white/15' : 'bg-slate-100 text-slate-500'}">
+                                <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                            </span>
+                            <span class="flex-1 min-w-0 truncate">${escapeHtml(cat.name)}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
             lucide.createIcons();
         }
 
